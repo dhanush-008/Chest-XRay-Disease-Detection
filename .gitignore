@@ -1,0 +1,17 @@
+# Ignore datasets
+data/
+images/
+*.csv
+
+# Ignore model weights
+*.pth
+*.h5
+*.pt
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.env
