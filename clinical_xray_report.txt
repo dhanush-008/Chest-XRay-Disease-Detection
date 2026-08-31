@@ -1,0 +1,20 @@
+Explainable Clinical Report
+
+EXPLAINABLE CHEST X-RAY SCREENING REPORT
+
+Detected Radiological Evidence:
+• Cardiomegaly detected with confidence 0.66
+• Effusion detected with confidence 0.43
+• Infiltration detected with confidence 0.40
+
+Model Interpretation:
+The AI system identified abnormal radiographic patterns primarily in the upper right lung region of the lung based on GradCAM attention maps.
+
+Multimodal Reasoning:
+The diagnostic score is generated using a hybrid CNN–Transformer architecture combining convolutional feature extraction and global attention mechanisms to analyze both local lung textures and global anatomical patterns.
+
+Screening Conclusion: Overall abnormality risk level is MODERATE (0.66).
+
+This result is intended for screening support only and should not be considered a clinical diagnosis.
+
+⚠️ This system provides screening support only and is NOT a clinical diagnosis. Consult a qualified medical professional.

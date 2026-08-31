@@ -3,81 +3,110 @@ import numpy as np
 from torch.utils.data import DataLoader
 from sklearn.metrics import roc_auc_score, f1_score
 
-from dataset import ChestXrayDataset
-from model import HybridCNNTransformer
-
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-IMG_ROOT = "data/images/images_001/images"
-VAL_CSV = "data/val.csv"
-MODEL_PATH = "hybrid_best.pth"
+MODEL_PATH = "/kaggle/input/datasets/dhan008/hybrid-best/hybrid_best.pth"
 
 NUM_CLASSES = 7
-BATCH_SIZE = 8
+BATCH_SIZE = 16
 
 LABELS = [
-    "Atelectasis",
-    "Cardiomegaly",
-    "Effusion",
-    "Infiltration",
-    "Mass",
-    "Nodule",
-    "Pneumonia"
+"Atelectasis",
+"Cardiomegaly",
+"Effusion",
+"Infiltration",
+"Mass",
+"Nodule",
+"Pneumonia"
 ]
 
-def main():
-    print("🔍 Loading validation dataset...")
+print("Loading model...")
 
-    ds = ChestXrayDataset(
-        VAL_CSV,        # csv_file
-        IMG_ROOT,       # image root directory
-        224,            # image size
-        False           # augment
-    )
+model = HybridCNNTransformer(NUM_CLASSES).to(DEVICE)
 
-    dl = DataLoader(
-        ds,
-        batch_size=BATCH_SIZE,
-        shuffle=False,
-        num_workers=2,
-        pin_memory=True
-    )
+model.load_state_dict(
+    torch.load(MODEL_PATH, map_location=DEVICE)
+)
 
-    print("📦 Loading trained model...")
-    model = HybridCNNTransformer(NUM_CLASSES).to(DEVICE)
-    model.load_state_dict(torch.load(MODEL_PATH, map_location=DEVICE))
-    model.eval()
+model.eval()
 
-    yt, yp = [], []
+print("Model loaded")
 
-    with torch.no_grad():
-        for x, y in dl:
-            x = x.to(DEVICE)
-            preds = torch.sigmoid(model(x))
+val_ds = ChestXrayDataset(
+    "val.csv",
+    IMG_ROOT,
+    augment=False
+)
 
-            yt.append(y.numpy())
-            yp.append(preds.cpu().numpy())
+val_dl = DataLoader(
+    val_ds,
+    batch_size=BATCH_SIZE,
+    shuffle=False,
+    num_workers=2
+)
 
-    yt = np.vstack(yt)
-    yp = np.vstack(yp)
+def predict_tta_logits(x):
 
-    print("\n📊 AUROC per class:")
-    aucs = []
+    logits = []
 
-    for i, name in enumerate(LABELS):
-        if len(np.unique(yt[:, i])) < 2:
-            print(f"{name:15s}: skipped (single class)")
-            continue
+    # original
+    logits.append(model(x))
 
-        auc = roc_auc_score(yt[:, i], yp[:, i])
-        aucs.append(auc)
-        print(f"{name:15s}: {auc:.4f}")
+    # horizontal flip
+    logits.append(model(torch.flip(x, [3])))
 
-    macro_auc = np.mean(aucs)
-    macro_f1 = f1_score(yt, yp > 0.5, average="macro")
+    # rotation
+    logits.append(model(torch.rot90(x, 1, [2,3])))
 
-    print("\n✅ Macro AUROC:", round(macro_auc, 4))
-    print("✅ Macro F1   :", round(macro_f1, 4))
+    logits = torch.stack(logits).mean(0)
 
-if __name__ == "__main__":
-    main()
+    preds = torch.sigmoid(logits)
+
+    return preds
+yt = []
+yp = []
+
+with torch.no_grad():
+
+    for x,y in val_dl:
+
+        x = x.to(DEVICE)
+
+        preds = predict_tta_logits(x)
+
+        yt.append(y.numpy())
+        yp.append(preds.cpu().numpy())
+
+yt = np.vstack(yt)
+yp = np.vstack(yp)
+
+print("\nAUROC per class:\n")
+
+aucs = []
+
+for i,name in enumerate(LABELS):
+
+    if len(np.unique(yt[:,i])) < 2:
+
+        print(name,"skipped")
+        continue
+
+    auc = roc_auc_score(yt[:,i],yp[:,i])
+
+    aucs.append(auc)
+
+    print(name,":",round(auc,4))
+
+macro_auc = np.mean(aucs)
+
+macro_f1 = f1_score(yt, yp>0.5, average="macro")
+
+print("\nMacro AUROC:",round(macro_auc,4))
+print("Macro F1:",round(macro_f1,4))
+
+from sklearn.metrics import roc_auc_score
+
+micro_auc = roc_auc_score(yt, yp, average="micro")
+micro_f1 = f1_score(yt, yp > 0.5, average="micro")
+print("Micro AUROC:", round(micro_auc,4))
+print("Micro F1:", round(micro_f1, 4))

@@ -6,8 +6,24 @@ from sklearn.metrics import roc_auc_score
 from dataset import ChestXrayDataset
 from model import HybridCNNTransformer
 from losses import AsymmetricLoss
+import os
+import cv2
+import torch
+import timm
+import random
+import numpy as np
+import pandas as pd
+import torch.nn as nn
 
+from tqdm import tqdm
+from torchvision import transforms
+from torch.utils.data import Dataset, DataLoader
+from sklearn.metrics import roc_auc_score
+
+
+from torch.cuda.amp import autocast, GradScaler
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+print("Device:", DEVICE)
 
 TRAIN_CSV = "data/train.csv"
 VAL_CSV   = "data/val.csv"

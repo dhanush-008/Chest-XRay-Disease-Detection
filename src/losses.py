@@ -2,19 +2,22 @@ import torch
 import torch.nn as nn
 
 class AsymmetricLoss(nn.Module):
-    def __init__(self, gamma_neg=4, gamma_pos=1, eps=1e-8):
+
+    def __init__(self,gamma_neg=4,gamma_pos=1):
+
         super().__init__()
-        self.gamma_neg = gamma_neg
-        self.gamma_pos = gamma_pos
-        self.eps = eps
 
-    def forward(self, logits, targets):
+        self.gn = gamma_neg
+        self.gp = gamma_pos
+
+    def forward(self,logits,targets):
+
         prob = torch.sigmoid(logits)
-        pos_loss = targets * torch.log(prob + self.eps)
-        neg_loss = (1 - targets) * torch.log(1 - prob + self.eps)
 
-        loss = -(
-            (1 - prob) ** self.gamma_pos * pos_loss +
-            prob ** self.gamma_neg * neg_loss
-        )
+        pos = targets * torch.log(prob+1e-8)
+        neg = (1-targets) * torch.log(1-prob+1e-8)
+
+        loss = -((1-prob)**self.gp * pos +
+                 prob**self.gn * neg)
+
         return loss.mean()

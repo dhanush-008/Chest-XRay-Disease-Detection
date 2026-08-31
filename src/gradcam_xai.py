@@ -6,7 +6,7 @@ from pytorch_grad_cam.utils.image import show_cam_on_image
 from model import HybridCNNTransformer
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
+b
 IMG_DIR = "data/images/images_001/images"
 MODEL_PATH = "hybrid_best.pth"
 SAVE_DIR = "outputs/xai"
