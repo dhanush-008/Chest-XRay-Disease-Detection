@@ -70,6 +70,14 @@ webapp/node_modules/
 webapp/dist/
 webapp/build/
 
+# Do not commit local agent skill folders or workspace metadata
+.agents/
+.claude/
+.kilocode/
+.kiro/
+# Optionally ignore the whole webapp folder (we will untrack it)
+webapp/
+
 # Static build artifacts
 static/assets/*.js
 static/assets/*.css
