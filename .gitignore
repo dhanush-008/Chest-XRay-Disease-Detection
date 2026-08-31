@@ -1,17 +1,87 @@
-# Ignore datasets
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Byte-compiled / optimized
+*.pyc
+*.pyo
+*.pyd
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+envs/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+secrets.json
+*.key
+
+# Data, images, and CSVs
 data/
+data/**
 images/
+images/**
 *.csv
 
-# Ignore model weights
+# Model weights and checkpoints
 *.pth
-*.h5
 *.pt
+*.h5
+*.ckpt
+*.onnx
 
-# Python cache
-__pycache__/
-*.pyc
+# Outputs, logs and caches
+outputs/
+outputs/**
+logs/
+*.log
+.cache/
+.pytest_cache/
+coverage.xml
+htmlcov/
+.coverage
 
-# Virtual environment
-venv/
-.env
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.sublime-*
+*.code-workspace
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Frontend/node
+node_modules/
+webapp/node_modules/
+webapp/dist/
+webapp/build/
+
+# Static build artifacts
+static/assets/*.js
+static/assets/*.css
+
+# Databases, backups, misc
+*.sqlite3
+*.db
+*.bak
+*.swp
+
+# Misc
+.ropeproject/
+.pytest_cache/
+*.egg
+pip-selfcheck.json
